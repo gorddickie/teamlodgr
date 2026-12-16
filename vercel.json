@@ -10,7 +10,10 @@
       ]
     }
   ],
-  "rewrites": [
-    { "source": "/api/remind", "destination": "/api/notify?action=remind" }
+  "routes": [
+    { "src": "/api/remind", "dest": "/api/notify?action=remind" },
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/(.*)\\.html", "dest": "/$1.html", "headers": { "Content-Type": "text/html; charset=utf-8" } },
+    { "src": "/(.*)", "dest": "/$1" }
   ]
 }

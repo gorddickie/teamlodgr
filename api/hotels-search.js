@@ -1,5 +1,22 @@
 // api/hotels-search.js — SerpApi Google Hotels proxy
-// Keeps the API key server-side
+// Uses Node.js https module to avoid any fetch compatibility issues
+
+const https = require('https');
+
+function httpsGet(url) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        try { resolve({ status: res.statusCode, body: JSON.parse(data) }); }
+        catch (e) { reject(new Error('Invalid JSON: ' + data.slice(0, 100))); }
+      });
+    });
+    req.setTimeout(25000, () => { req.destroy(); reject(new Error('Request timed out')); });
+    req.on('error', reject);
+  });
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -26,27 +43,11 @@ module.exports = async (req, res) => {
   });
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000); // 25s timeout
+    const { status, body: data } = await httpsGet(`https://serpapi.com/search?${params}`);
 
-    let r;
-    try {
-      r = await fetch(`https://serpapi.com/search?${params}`, { signal: controller.signal });
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    if (!r.ok) {
-      const text = await r.text();
-      console.error('SerpApi non-OK response:', r.status, text.slice(0, 200));
-      return res.status(500).json({ error: 'SerpApi returned error', status: r.status });
-    }
-
-    const data = await r.json();
-
-    if (data.error) {
-      console.error('SerpApi error field:', data.error);
-      return res.status(500).json({ error: 'SerpApi error: ' + data.error });
+    if (status !== 200 || data.error) {
+      console.error('SerpApi error:', status, data.error || '');
+      return res.status(500).json({ error: 'SerpApi error: ' + (data.error || status) });
     }
 
     if (!data.properties?.length) return res.json({ hotels: [] });
@@ -59,7 +60,7 @@ module.exports = async (req, res) => {
       if (name.includes('private') || name.includes('bedroom') || name.includes('apartment') || name.includes('condo') || name.includes('airbnb') || name.includes('vacation rental')) return false;
       return true;
     });
-    const source = hotelOnly.length >= 3 ? hotelOnly : data.properties; // fallback if filter too aggressive
+    const source = hotelOnly.length >= 3 ? hotelOnly : data.properties;
     const hotels = source.slice(0, 10).map(p => ({
       name:          p.name,
       rating:        p.overall_rating,
@@ -82,7 +83,7 @@ module.exports = async (req, res) => {
 
     res.json({ hotels });
   } catch (err) {
-    console.error('SerpApi fetch error:', err.name, err.message);
+    console.error('SerpApi fetch error:', err.message);
     res.status(500).json({ error: 'SerpApi request failed: ' + err.message });
   }
 };

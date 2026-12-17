@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Group hotel booking for sports teams and events.",
   "main": "search.js",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },

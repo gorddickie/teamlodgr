@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamLodgr — Pitch Deck</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0f1117;
+    color: #fff;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .deck {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 80px;
+    text-align: center;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Slide themes */
+  .slide-title { background: linear-gradient(135deg, #1a1f36 0%, #0f1117 100%); }
+  .slide-problem { background: linear-gradient(135deg, #1f1a1a 0%, #0f1117 100%); }
+  .slide-solution { background: linear-gradient(135deg, #1a1f1a 0%, #0f1117 100%); }
+  .slide-money { background: linear-gradient(135deg, #1a1a0f 0%, #0f1117 100%); }
+  .slide-dark { background: #0f1117; }
+
+  /* Typography */
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #4a9eff;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    margin-bottom: 32px;
+  }
+
+  .tagline {
+    font-size: 24px;
+    color: #8892a4;
+    font-weight: 400;
+  }
+
+  .story {
+    font-size: 28px;
+    line-height: 1.7;
+    color: #c8d0dc;
+    max-width: 800px;
+    text-align: left;
+  }
+
+  .story li {
+    list-style: none;
+    padding: 8px 0;
+    padding-left: 32px;
+    position: relative;
+  }
+
+  .story li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: #4a9eff;
+  }
+
+  .punchline {
+    font-size: 26px;
+    font-style: italic;
+    color: #ff6b6b;
+    margin-top: 40px;
+    max-width: 700px;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 760px;
+    text-align: left;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .step-num {
+    background: #4a9eff;
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-text {
+    font-size: 26px;
+    line-height: 1.4;
+    color: #c8d0dc;
+  }
+
+  .step-text strong { color: #fff; }
+
+  .closing {
+    font-size: 22px;
+    color: #4a9eff;
+    margin-top: 44px;
+    font-weight: 500;
+  }
+
+  .money-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 860px;
+    margin-bottom: 40px;
+  }
+
+  .money-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: left;
+  }
+
+  .money-card .label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #8892a4;
+    margin-bottom: 10px;
+  }
+
+  .money-card .amount {
+    font-size: 42px;
+    font-weight: 800;
+    color: #4ade80;
+    letter-spacing: -1px;
+  }
+
+  .money-card .sub {
+    font-size: 15px;
+    color: #8892a4;
+    margin-top: 6px;
+  }
+
+  .money-note {
+    font-size: 20px;
+    color: #c8d0dc;
+    max-width: 740px;
+    line-height: 1.6;
+  }
+
+  .money-note strong { color: #4ade80; }
+
+  .iatan-box {
+    background: linear-gradient(135deg, rgba(74,158,255,0.15), rgba(74,222,128,0.1));
+    border: 1px solid rgba(74,158,255,0.3);
+    border-radius: 16px;
+    padding: 32px 48px;
+    margin-top: 32px;
+    max-width: 740px;
+  }
+
+  .iatan-box .iatan-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #4a9eff;
+    margin-bottom: 12px;
+  }
+
+  .iatan-box p {
+    font-size: 20px;
+    color: #c8d0dc;
+    line-height: 1.5;
+  }
+
+  .iatan-box strong { color: #fff; }
+
+  .scale-stats {
+    display: flex;
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat .num {
+    font-size: 64px;
+    font-weight: 800;
+    color: #4a9eff;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .stat .desc {
+    font-size: 16px;
+    color: #8892a4;
+    margin-top: 8px;
+    max-width: 160px;
+  }
+
+  .bullets {
+    text-align: left;
+    max-width: 720px;
+  }
+
+  .bullets li {
+    list-style: none;
+    font-size: 22px;
+    color: #c8d0dc;
+    padding: 10px 0;
+    padding-left: 36px;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .bullets li:last-child { border-bottom: none; }
+
+  .bullets li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #4ade80;
+    font-weight: 700;
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 800px;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 18px 22px;
+    text-align: left;
+    font-size: 17px;
+    color: #c8d0dc;
+  }
+
+  .status-item .icon { font-size: 22px; }
+
+  .contact-name {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .contact-info {
+    font-size: 22px;
+    color: #8892a4;
+    line-height: 2;
+  }
+
+  .contact-info a { color: #4a9eff; text-decoration: none; }
+
+  /* Nav */
+  .nav {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 100px;
+    padding: 12px 24px;
+    z-index: 100;
+  }
+
+  .nav button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+
+  .nav button:hover { background: rgba(255,255,255,0.1); }
+  .nav button:disabled { opacity: 0.3; cursor: default; }
+
+  .slide-counter {
+    font-size: 14px;
+    color: #8892a4;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #4a9eff;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  .accent { color: #4a9eff; }
+  .green { color: #4ade80; }
+  .red { color: #ff6b6b; }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- Slide 1: Title -->
+  <div class="slide slide-title active">
+    <div class="logo">🏨 TeamLodgr</div>
+    <h1>Hotel booking for<br>sports teams.</h1>
+    <p class="tagline">Finally simple.</p>
+  </div>
+
+  <!-- Slide 2: The Problem -->
+  <div class="slide slide-problem">
+    <div class="eyebrow">The Problem</div>
+    <h2>Every weekend,<br>someone has to do this.</h2>
+    <ul class="story">
+      <li>A team of 20 is heading to a tournament out of town</li>
+      <li>Somebody has to find a hotel with enough rooms</li>
+      <li>Then tell everyone where to book</li>
+      <li>Then chase down 20 people to make sure they actually booked</li>
+      <li>Then deal with the ones who booked somewhere else entirely</li>
+    </ul>
+    <p class="punchline">That somebody is a volunteer.<br>And they hate this part.</p>
+  </div>
+
+  <!-- Slide 3: The Solution -->
+  <div class="slide slide-solution">
+    <div class="eyebrow">The Solution</div>
+    <h2>Here's how<br>TeamLodgr fixes it.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">The organizer <strong>finds a hotel and picks it</strong> — one search, done.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">TeamLodgr <strong>emails every player</strong> a personal booking link — hotel and dates pre-filled.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Players <strong>book their own room.</strong> Organizer sees who's in.</div>
+      </div>
+    </div>
+    <p class="closing">No group blocks. No phone calls. No chasing anyone.</p>
+  </div>
+
+  <!-- Slide 4: The Money -->
+  <div class="slide slide-money">
+    <div class="eyebrow">The Opportunity</div>
+    <h2>And every booking<br>pays us.</h2>
+    <div class="money-grid">
+      <div class="money-card">
+        <div class="label">Average team booking</div>
+        <div class="amount">$6,750</div>
+        <div class="sub">15 players × $150/night × 3 nights</div>
+      </div>
+      <div class="money-card">
+        <div class="label">Our commission (~5%)</div>
+        <div class="amount">$337</div>
+        <div class="sub">per team, automatically</div>
+      </div>
+      <div class="money-card">
+        <div class="label">100 teams/month</div>
+        <div class="amount">$33K</div>
+        <div class="sub">monthly recurring revenue</div>
+      </div>
+      <div class="money-card">
+        <div class="label">With IATAN (~10%)</div>
+        <div class="amount">$67K</div>
+        <div class="sub">same bookings, double the rate</div>
+      </div>
+    </div>
+    <p class="money-note">Hotels pay <strong>~10% commission</strong> to accredited travel agents on group bookings.<br>We're pursuing that accreditation now.</p>
+  </div>
+
+  <!-- Slide 5: Scale -->
+  <div class="slide slide-dark">
+    <div class="eyebrow">The Market</div>
+    <h2>This happens thousands<br>of times every weekend.</h2>
+    <div class="scale-stats">
+      <div class="stat">
+        <div class="num">500K+</div>
+        <div class="desc">amateur sports tournaments annually in North America</div>
+      </div>
+      <div class="stat">
+        <div class="num">30M+</div>
+        <div class="desc">amateur athletes who travel to compete</div>
+      </div>
+      <div class="stat">
+        <div class="num">$10B+</div>
+        <div class="desc">sports travel market</div>
+      </div>
+    </div>
+    <p class="money-note">Hockey. Soccer. Baseball. Volleyball. Basketball. Lacrosse.<br>Every sport. Every weekend. <strong>No good solution — until now.</strong></p>
+  </div>
+
+  <!-- Slide 6: What Makes It Different -->
+  <div class="slide slide-dark">
+    <div class="eyebrow">Why TeamLodgr</div>
+    <h2>Built for how<br>teams actually work.</h2>
+    <ul class="bullets">
+      <li>No group block required — no deposit, no commitment</li>
+      <li>Players pick their own provider — Hotels.com, Expedia, Booking.com</li>
+      <li>Organizer tracks who's booked in real time</li>
+      <li>TeamLodgr handles all hotel correspondence — group rate requests, replies, negotiation</li>
+      <li>The organizer never has to call or email a hotel directly</li>
+      <li>Works for any team, any sport, any size</li>
+    </ul>
+  </div>
+
+  <!-- Slide 7: Status -->
+  <div class="slide slide-dark">
+    <div class="eyebrow">Where We Are</div>
+    <h2>Live and building.</h2>
+    <div class="status-grid">
+      <div class="status-item"><span class="icon">✅</span> Live at teamlodgr.com</div>
+      <div class="status-item"><span class="icon">✅</span> Core booking flow built</div>
+      <div class="status-item"><span class="icon">✅</span> Hotels.com affiliate approved</div>
+      <div class="status-item"><span class="icon">✅</span> Expedia affiliate approved</div>
+      <div class="status-item"><span class="icon">🔄</span> Hotel RFP system in development</div>
+      <div class="status-item"><span class="icon">🔄</span> Booking.com affiliate pending</div>
+      <div class="status-item"><span class="icon">🔄</span> IATAN accreditation in progress</div>
+      <div class="status-item"><span class="icon">🚀</span> Full launch coming soon</div>
+    </div>
+  </div>
+
+  <!-- Slide 8: Call to Action -->
+  <div class="slide slide-solution">
+    <div class="eyebrow">Let's Build This</div>
+    <h2>The problem is real.<br>The market is massive.<br>The timing is now.</h2>
+    <div class="iatan-box">
+      <div class="iatan-label">What we need</div>
+      <p>Relationships with <strong>tournament organizers, leagues, and team managers.</strong><br>
+      People who know the pain firsthand — and can put TeamLodgr in front of the right people.</p>
+    </div>
+  </div>
+
+  <!-- Slide 9: Contact -->
+  <div class="slide slide-title">
+    <div class="logo">🏨 TeamLodgr</div>
+    <div class="contact-name">Gord Dickie</div>
+    <div class="contact-info">
+      <a href="mailto:gorddickie@gmail.com">gorddickie@gmail.com</a><br>
+      <a href="https://teamlodgr.com">teamlodgr.com</a>
+    </div>
+    <p class="tagline" style="margin-top: 48px;">Group hotel booking — finally done right.</p>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prev" onclick="changeSlide(-1)" disabled>←</button>
+  <span class="slide-counter" id="counter">1 / 9</span>
+  <button id="next" onclick="changeSlide(1)">→</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+
+  function changeSlide(dir) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = `${current + 1} / ${total}`;
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === total - 1;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+</script>
+
+</body>
+</html>
